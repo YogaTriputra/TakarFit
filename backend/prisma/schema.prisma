@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+}
+
+enum ExerciseCategory {
+  CARDIO
+  STRENGTH
+  MOBILITY
+}
+
+enum ImpactLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String?  @unique
+  passwordHash String?
+  name         String?
+  isGuest      Boolean  @default(true)
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  bodyProfile      BodyProfile?
+  workoutSchedules WorkoutSchedule[]
+  workoutLogs      WorkoutLog[]
+  foodLogs         FoodLog[]
+  weightLogs       WeightLog[]
+  chatMessages     ChatMessage[]
+}
+
+model BodyProfile {
+  id                   String        @id @default(uuid())
+  userId               String        @unique
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weightKg             Float
+  heightCm             Float
+  age                  Int
+  gender               Gender
+  activityLevel        ActivityLevel
+  currentExerciseLevel String?
+  physicalLimitations  Json          @default("[]")
+  targetWeightKg       Float
+  bmr                  Int
+  tdee                 Int
+  dailyCalorieTarget   Int
+  proteinTargetG       Int
+  carbsTargetG         Int
+  fatTargetG           Int
+  fiberTargetG         Int           @default(28)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model ExerciseCatalog {
+  id                String           @id @default(uuid())
+  slug              String           @unique
+  name              String
+  category          ExerciseCategory
+  metValue          Float
+  impactLevel       ImpactLevel
+  contraindications Json             @default("[]")
+  description       String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  workoutSchedules WorkoutSchedule[]
+  workoutLogs      WorkoutLog[]
+}
+
+model WorkoutSchedule {
+  id                String          @id @default(uuid())
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId        String
+  exercise          ExerciseCatalog @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  dayOfWeek         Int
+  durationMinutes   Int
+  estimatedCalories Int
+  isActive          Boolean         @default(true)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  workoutLogs WorkoutLog[]
+
+  @@index([userId, dayOfWeek])
+}
+
+model WorkoutLog {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduleId      String?
+  schedule        WorkoutSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  exerciseId      String
+  exercise        ExerciseCatalog  @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  loggedDate      DateTime         @db.Date
+  durationMinutes Int
+  caloriesBurned  Int
+  completedAt     DateTime         @default(now())
+
+  @@index([userId, loggedDate])
+}
+
+model FoodLog {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loggedAt       DateTime @default(now())
+  mealType       MealType
+  foodName       String
+  portionGrams   Float
+  calories       Float
+  carbsG         Float
+  proteinG       Float
+  fatG           Float
+  fiberG         Float    @default(0)
+  micronutrients Json     @default("{}")
+  imageUrl       String?
+  aiRawResponse  Json?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, loggedAt])
+}
+
+model WeightLog {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weightKg   Float
+  loggedDate DateTime @db.Date
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, loggedDate])
+}
+
+model ChatMessage {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role            ChatRole
+  content         String
+  contextSnapshot Json?
+  createdAt       DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
