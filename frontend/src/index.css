@@ -51,6 +51,41 @@
   --spacing-page-margin: 24px;
 }
 
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #334155;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(56, 189, 248, 0.55);
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+  }
+}
+
 .hero-aurora {
   background: radial-gradient(ellipse 65% 45% at 50% 18%, rgba(56, 189, 248, 0.14), rgba(125, 211, 252, 0.04) 55%, transparent 80%);
 }

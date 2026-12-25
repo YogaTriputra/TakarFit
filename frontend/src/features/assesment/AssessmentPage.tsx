@@ -7,8 +7,10 @@ import {
     User,
     AlertTriangle,
 } from "lucide-react";
+import { AuthModal } from "../../components/AuthModal";
+import { apiFetch } from "../../lib/api";
 import { useAuthStore } from "../../stores/useAuthStore";
-import { useProfileStore } from "../../stores/useProfileStore";
+import { useProfileStore, type BodyProfile } from "../../stores/useProfileStore";
 import {
     calculateMetabolicPlan,
     type ActivityLevel,
@@ -64,6 +66,9 @@ export function AssessmentPage() {
     const [limitations, setLimitations] = useState<PhysicalLimitation[]>([
         "KNEE_PAIN",
     ]);
+    const [authModalOpen, setAuthModalOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const plan = useMemo(
         () =>
@@ -84,21 +89,40 @@ export function AssessmentPage() {
         );
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        initGuestSession();
-        setProfile({
-            weightKg,
-            heightCm,
-            age,
-            gender,
-            activityLevel,
-            physicalLimitations: limitations,
-            targetWeightKg,
-            ...plan,
-        });
-        markAssessmentDone();
-        navigate("/dashboard");
+        if (isSubmitting) return;
+        setSubmitError(null);
+        setIsSubmitting(true);
+        try {
+            await initGuestSession();
+            const savedProfile = await apiFetch<BodyProfile>(
+                "/profile/assessment",
+                {
+                    method: "PUT",
+                    body: JSON.stringify({
+                        weightKg,
+                        heightCm,
+                        age,
+                        gender,
+                        activityLevel,
+                        physicalLimitations: limitations,
+                        targetWeightKg,
+                    }),
+                },
+            );
+            setProfile(savedProfile);
+            markAssessmentDone();
+            navigate("/dashboard");
+        } catch (err) {
+            setSubmitError(
+                err instanceof Error
+                    ? err.message
+                    : "Gagal menyimpan assessment ke server.",
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -124,10 +148,13 @@ export function AssessmentPage() {
 
                     <button
                         type="button"
+                        onClick={() => setAuthModalOpen(true)}
                         className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-outline hover:border-primary/60 text-xs font-semibold text-on-surface-muted hover:text-on-surface transition-colors cursor-pointer"
                     >
                         <User className="w-3.5 h-3.5" />
-                        Masuk / Simpan Akun
+                        {user?.isGuest === false
+                            ? (user.name ?? user.email ?? "Akun Terdaftar")
+                            : "Masuk / Simpan Akun"}
                     </button>
                 </div>
             </header>
@@ -398,16 +425,29 @@ export function AssessmentPage() {
                                 </Link>
                                 <button
                                     type="submit"
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-soft text-on-primary text-sm font-semibold hover:bg-primary transition-colors cursor-pointer"
+                                    disabled={isSubmitting}
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-soft text-on-primary text-sm font-semibold hover:bg-primary disabled:opacity-60 transition-colors cursor-pointer"
                                 >
-                                    Lanjut ke Dashboard
+                                    {isSubmitting ? "Menyimpan..." : "Lanjut ke Dashboard"}
                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </section>
+
+                        {submitError && (
+                            <div className="p-3 rounded-lg bg-error-container/50 border border-error/40 text-xs text-error">
+                                {submitError}
+                            </div>
+                        )}
                     </form>
                 </div>
             </main>
+
+            <AuthModal
+                open={authModalOpen}
+                initialMode={user?.isGuest === false ? "login" : "claim"}
+                onClose={() => setAuthModalOpen(false)}
+            />
         </div>
     );
 }

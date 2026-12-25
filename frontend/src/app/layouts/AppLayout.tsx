@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
     LayoutDashboard,
     Dumbbell,
@@ -6,7 +7,9 @@ import {
     Bot,
     UserCheck,
     Sparkles,
+    LogOut,
 } from "lucide-react";
+import { AuthModal } from "../../components/AuthModal";
 import { useAuthStore } from "../../stores/useAuthStore";
 
 const navItems = [
@@ -18,10 +21,17 @@ const navItems = [
 ];
 
 export function AppLayout() {
-    const user = useAuthStore((s) => s.user);
+    const navigate = useNavigate();
+    const { user, logout } = useAuthStore();
+    const [authModalOpen, setAuthModalOpen] = useState(false);
+
+    const handleLogout = () => {
+        logout();
+        navigate("/");
+    };
 
     return (
-        <div className="min-h-screen flex bg-surface text-on-surface">
+        <div className="min-h-screen md:h-screen md:overflow-hidden flex bg-surface text-on-surface">
             {/* Sidebar Rail */}
             <aside className="w-64 shrink-0 border-r border-outline-subtle bg-surface-card/60 p-4 flex flex-col justify-between">
                 <div>
@@ -51,8 +61,8 @@ export function AppLayout() {
                     </nav>
                 </div>
 
-                {/* Banner Guest Mode */}
-                {user?.isGuest && (
+                {/* Banner Guest Mode / Akun Terdaftar */}
+                {user?.isGuest ? (
                     <div className="p-3.5 rounded-lg bg-surface-elevated/80 border border-outline-subtle space-y-2.5">
                         <p className="text-xs text-on-surface-muted leading-relaxed">
                             <span className="text-primary font-semibold block mb-0.5">
@@ -62,18 +72,45 @@ export function AppLayout() {
                         </p>
                         <button
                             type="button"
+                            onClick={() => setAuthModalOpen(true)}
                             className="w-full py-2 px-3 rounded-md bg-primary text-on-primary text-xs font-semibold hover:bg-primary-soft transition-colors cursor-pointer"
                         >
                             Simpan Progres
                         </button>
                     </div>
-                )}
+                ) : user ? (
+                    <div className="p-3.5 rounded-lg bg-surface-elevated/60 border border-outline-subtle flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold text-on-surface truncate">
+                                {user.name ?? "Pengguna"}
+                            </p>
+                            <p className="text-[11px] text-on-surface-muted truncate">
+                                {user.email}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="p-1.5 rounded-md text-on-surface-muted hover:text-error hover:bg-surface-elevated transition-colors cursor-pointer shrink-0"
+                            aria-label="Keluar"
+                            title="Keluar"
+                        >
+                            <LogOut className="w-4 h-4" />
+                        </button>
+                    </div>
+                ) : null}
             </aside>
 
             {/* Main Content */}
             <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
                 <Outlet />
             </main>
+
+            <AuthModal
+                open={authModalOpen}
+                initialMode="claim"
+                onClose={() => setAuthModalOpen(false)}
+            />
         </div>
     );
 }

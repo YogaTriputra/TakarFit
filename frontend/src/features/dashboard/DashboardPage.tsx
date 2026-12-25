@@ -396,7 +396,7 @@ export function DashboardPage() {
               Belum ada makanan dicatat hari ini.
             </p>
           ) : (
-            <div className="flex flex-col gap-2.5 max-h-44 overflow-y-auto pr-1">
+            <div className="flex flex-col gap-2.5 max-h-44 overflow-y-auto pr-2">
               {todayFoods.map((food) => (
                 <div
                   key={food.id}

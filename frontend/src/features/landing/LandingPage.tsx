@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AuthModal } from "../../components/AuthModal";
 import { useAuthStore } from "../../stores/useAuthStore";
 
 const FEATURES = [
@@ -100,10 +101,27 @@ export function LandingPage() {
 
     const currentFeature = FEATURES[activeFeature];
 
-    const handleStartGuest = () => {
-        initGuestSession();
-        navigate(hasCompletedAssessment ? "/dashboard" : "/assessment");
-    };
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [startingGuest, setStartingGuest] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
+
+  const handleStartGuest = async () => {
+    if (startingGuest) return;
+    setGuestError(null);
+    setStartingGuest(true);
+    try {
+      await initGuestSession();
+      navigate(hasCompletedAssessment ? "/dashboard" : "/assessment");
+    } catch (err) {
+      setGuestError(
+        err instanceof Error
+          ? err.message
+          : "Gagal terhubung ke server. Pastikan backend aktif.",
+      );
+    } finally {
+      setStartingGuest(false);
+    }
+  };
 
     return (
         <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
@@ -147,17 +165,18 @@ export function LandingPage() {
                     <div className="flex items-center gap-4">
                         <button
                             type="button"
-                            onClick={handleStartGuest}
+                            onClick={() => setAuthModalOpen(true)}
                             className="text-xs font-semibold text-on-surface-muted hover:text-on-surface transition-colors cursor-pointer"
                         >
                             Masuk
                         </button>
                         <button
                             type="button"
+                            disabled={startingGuest}
                             onClick={handleStartGuest}
-                            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-primary-soft text-on-primary text-xs font-semibold hover:bg-primary transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-primary-soft text-on-primary text-xs font-semibold hover:bg-primary disabled:opacity-60 transition-colors cursor-pointer"
                         >
-                            Mulai Gratis
+                            {startingGuest ? "Menyiapkan..." : "Mulai Gratis"}
                         </button>
                     </div>
                 </div>
@@ -184,19 +203,27 @@ export function LandingPage() {
                         <div className="flex flex-wrap items-center justify-center gap-6 pt-3">
                             <button
                                 type="button"
+                                disabled={startingGuest}
                                 onClick={handleStartGuest}
-                                className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary-soft text-on-primary text-sm font-semibold hover:bg-primary transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary-soft text-on-primary text-sm font-semibold hover:bg-primary disabled:opacity-60 transition-colors cursor-pointer"
                             >
-                                Mulai Assessment Gratis
+                                {startingGuest ? "Menyiapkan Sesi..." : "Mulai Assessment Gratis"}
                             </button>
                             <button
                                 type="button"
+                                disabled={startingGuest}
                                 onClick={handleStartGuest}
-                                className="inline-flex items-center gap-1 text-sm font-semibold text-primary-soft hover:text-primary transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-primary-soft hover:text-primary disabled:opacity-60 transition-colors cursor-pointer"
                             >
                                 Coba tanpa login →
                             </button>
                         </div>
+
+                        {guestError && (
+                            <p className="text-xs text-error bg-error-container/40 border border-error/40 px-4 py-2 rounded-lg">
+                                {guestError}
+                            </p>
+                        )}
 
                         {/* Borderless Floating UI Preview */}
                         <div className="w-full max-w-3xl mt-8 pt-4 fade-bottom-mask">
@@ -449,6 +476,12 @@ export function LandingPage() {
                     </div>
                 </div>
             </footer>
+
+            <AuthModal
+                open={authModalOpen}
+                initialMode="login"
+                onClose={() => setAuthModalOpen(false)}
+            />
         </div>
     );
 }
