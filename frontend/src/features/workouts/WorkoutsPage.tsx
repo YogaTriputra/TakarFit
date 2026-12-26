@@ -13,6 +13,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { NumericInput } from "../../components/NumericInput";
 import { apiFetch } from "../../lib/api";
 
 type ExerciseCategory = "CARDIO" | "STRENGTH" | "MOBILITY";
@@ -127,12 +128,13 @@ function DurationStepper({
         <Minus className="w-3 h-3" />
       </button>
       <input
-        type="number"
-        min={5}
-        max={240}
+        type="text"
+        inputMode="numeric"
         disabled={disabled}
         value={draft ?? String(minutes)}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) =>
+          setDraft(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, ""))
+        }
         onBlur={commitDraft}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -141,7 +143,7 @@ function DurationStepper({
             setDraft(null);
           }
         }}
-        className="w-11 bg-transparent text-center text-xs font-mono font-semibold text-on-surface tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-11 bg-transparent text-center text-xs font-mono font-semibold text-on-surface tabular-nums focus:outline-none"
         aria-label="Durasi latihan dalam menit"
       />
       <span className="text-[11px] font-mono text-on-surface-muted pr-1">
@@ -478,14 +480,11 @@ export function WorkoutsPage() {
                           <span className="text-[11px] text-on-surface-muted">
                             Durasi (5–240 mnt):
                           </span>
-                          <input
-                            type="number"
-                            min={5}
-                            max={240}
+                          <NumericInput
                             value={pickDuration}
-                            onChange={(e) =>
-                              setPickDuration(Number(e.target.value))
-                            }
+                            placeholder="30"
+                            onChangeValue={setPickDuration}
+                            aria-label="Durasi latihan dalam menit"
                             className="w-16 rounded-md bg-surface-elevated border border-outline-subtle px-2 py-1 text-xs font-mono text-on-surface tabular-nums focus:border-primary focus:outline-none"
                           />
                           <span className="text-[11px] text-on-surface-muted">

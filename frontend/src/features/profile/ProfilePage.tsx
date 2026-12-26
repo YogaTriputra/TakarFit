@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AuthModal } from "../../components/AuthModal";
 import { LimitationsPicker } from "../../components/LimitationsPicker";
+import { NumericInput } from "../../components/NumericInput";
 import { apiFetch } from "../../lib/api";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useProfileStore, type BodyProfile } from "../../stores/useProfileStore";
@@ -91,6 +92,27 @@ export function ProfilePage() {
     if (saving) return;
     setErrorMsg(null);
     setSavedBanner(false);
+
+    if (
+      !Number.isFinite(weightKg) ||
+      weightKg < 35 ||
+      weightKg > 250 ||
+      !Number.isFinite(heightCm) ||
+      heightCm < 120 ||
+      heightCm > 230 ||
+      !Number.isFinite(age) ||
+      age < 15 ||
+      age > 90 ||
+      !Number.isFinite(targetWeightKg) ||
+      targetWeightKg < 35 ||
+      targetWeightKg > 220
+    ) {
+      setErrorMsg(
+        "Pastikan Berat Badan (35–250 kg), Tinggi (120–230 cm), Usia (15–90 thn), dan Target BB (35–220 kg) terisi valid.",
+      );
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -252,15 +274,13 @@ export function ProfilePage() {
             <span className="text-xs font-semibold text-on-surface-muted">
               Berat Badan (kg)
             </span>
-            <input
-              type="number"
-              step="0.1"
-              min={35}
-              max={250}
+            <NumericInput
+              allowDecimal
               value={weightKg}
-              onChange={(e) => {
+              placeholder="74"
+              onChangeValue={(next) => {
                 setSavedBanner(false);
-                setWeightKg(Number(e.target.value));
+                setWeightKg(next);
               }}
               className="w-full rounded-lg bg-surface-elevated border border-outline-subtle px-3 py-2 text-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
             />
@@ -270,14 +290,12 @@ export function ProfilePage() {
             <span className="text-xs font-semibold text-on-surface-muted">
               Tinggi Badan (cm)
             </span>
-            <input
-              type="number"
-              min={120}
-              max={230}
+            <NumericInput
               value={heightCm}
-              onChange={(e) => {
+              placeholder="170"
+              onChangeValue={(next) => {
                 setSavedBanner(false);
-                setHeightCm(Number(e.target.value));
+                setHeightCm(next);
               }}
               className="w-full rounded-lg bg-surface-elevated border border-outline-subtle px-3 py-2 text-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
             />
@@ -287,14 +305,12 @@ export function ProfilePage() {
             <span className="text-xs font-semibold text-on-surface-muted">
               Usia (tahun)
             </span>
-            <input
-              type="number"
-              min={15}
-              max={90}
+            <NumericInput
               value={age}
-              onChange={(e) => {
+              placeholder="29"
+              onChangeValue={(next) => {
                 setSavedBanner(false);
-                setAge(Number(e.target.value));
+                setAge(next);
               }}
               className="w-full rounded-lg bg-surface-elevated border border-outline-subtle px-3 py-2 text-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
             />
@@ -304,15 +320,13 @@ export function ProfilePage() {
             <span className="text-xs font-semibold text-on-surface-muted">
               Target BB (kg)
             </span>
-            <input
-              type="number"
-              step="0.1"
-              min={35}
-              max={220}
+            <NumericInput
+              allowDecimal
               value={targetWeightKg}
-              onChange={(e) => {
+              placeholder="67"
+              onChangeValue={(next) => {
                 setSavedBanner(false);
-                setTargetWeightKg(Number(e.target.value));
+                setTargetWeightKg(next);
               }}
               className="w-full rounded-lg bg-surface-elevated border border-outline-subtle px-3 py-2 text-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
             />

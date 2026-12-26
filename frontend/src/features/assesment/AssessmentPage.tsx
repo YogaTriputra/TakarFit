@@ -17,6 +17,7 @@ import {
   type AvatarExpression,
 } from "../../components/CoachAvatar";
 import { LimitationsPicker } from "../../components/LimitationsPicker";
+import { NumericInput } from "../../components/NumericInput";
 import { apiFetch } from "../../lib/api";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useProfileStore, type BodyProfile } from "../../stores/useProfileStore";
@@ -214,14 +215,24 @@ export function AssessmentPage() {
   const handleNext = () => {
     setSubmitError(null);
     if (step === 1) {
-      if (weightKg < 35 || weightKg > 250 || heightCm < 120 || heightCm > 230) {
+      if (
+        !Number.isFinite(weightKg) ||
+        weightKg < 35 ||
+        weightKg > 250 ||
+        !Number.isFinite(heightCm) ||
+        heightCm < 120 ||
+        heightCm > 230
+      ) {
         setSubmitError(
           "Pastikan berat badan (35–250 kg) dan tinggi badan (120–230 cm) valid.",
         );
         return;
       }
     }
-    if (step === 2 && (age < 15 || age > 90)) {
+    if (
+      step === 2 &&
+      (!Number.isFinite(age) || age < 15 || age > 90)
+    ) {
       setSubmitError("Usia harus berada di rentang 15–90 tahun.");
       return;
     }
@@ -240,7 +251,11 @@ export function AssessmentPage() {
     }
     if (isSubmitting) return;
 
-    if (targetWeightKg < 35 || targetWeightKg > 220) {
+    if (
+      !Number.isFinite(targetWeightKg) ||
+      targetWeightKg < 35 ||
+      targetWeightKg > 220
+    ) {
       setSubmitError("Target berat badan harus di rentang 35–220 kg.");
       return;
     }
@@ -349,13 +364,11 @@ export function AssessmentPage() {
                   <span className="text-xs font-semibold text-on-surface-muted">
                     Berat Badan Saat Ini (kg)
                   </span>
-                  <input
-                    type="number"
-                    step="0.1"
+                  <NumericInput
+                    allowDecimal
                     value={weightKg}
-                    min={35}
-                    max={250}
-                    onChange={(e) => setWeightKg(Number(e.target.value))}
+                    placeholder="74"
+                    onChangeValue={setWeightKg}
                     className="w-full rounded-lg bg-surface-card border border-outline-subtle text-on-surface px-4 py-3 text-base font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
@@ -364,12 +377,10 @@ export function AssessmentPage() {
                   <span className="text-xs font-semibold text-on-surface-muted">
                     Tinggi Badan (cm)
                   </span>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={heightCm}
-                    min={120}
-                    max={230}
-                    onChange={(e) => setHeightCm(Number(e.target.value))}
+                    placeholder="170"
+                    onChangeValue={setHeightCm}
                     className="w-full rounded-lg bg-surface-card border border-outline-subtle text-on-surface px-4 py-3 text-base font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
@@ -382,12 +393,10 @@ export function AssessmentPage() {
                   <span className="text-xs font-semibold text-on-surface-muted">
                     Usia (tahun)
                   </span>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={age}
-                    min={15}
-                    max={90}
-                    onChange={(e) => setAge(Number(e.target.value))}
+                    placeholder="29"
+                    onChangeValue={setAge}
                     className="w-full rounded-lg bg-surface-card border border-outline-subtle text-on-surface px-4 py-3 text-base font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
@@ -490,13 +499,11 @@ export function AssessmentPage() {
                   <span className="text-xs font-semibold text-on-surface-muted">
                     Target Berat Badan (kg)
                   </span>
-                  <input
-                    type="number"
-                    step="0.1"
+                  <NumericInput
+                    allowDecimal
                     value={targetWeightKg}
-                    min={35}
-                    max={220}
-                    onChange={(e) => setTargetWeightKg(Number(e.target.value))}
+                    placeholder="67"
+                    onChangeValue={setTargetWeightKg}
                     className="w-full rounded-lg bg-surface-card border border-outline-subtle text-on-surface px-4 py-3 text-base font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
