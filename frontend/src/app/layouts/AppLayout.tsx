@@ -6,10 +6,10 @@ import {
   Camera,
   Bot,
   UserCheck,
-  Sparkles,
   LogOut,
 } from "lucide-react";
 import { AuthModal } from "../../components/AuthModal";
+import { BrandLogo } from "../../components/BrandLogo";
 import { useAuthStore } from "../../stores/useAuthStore";
 
 const navItems = [
@@ -34,12 +34,7 @@ export function AppLayout() {
     <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-surface text-on-surface">
       {/* Mobile Top Bar */}
       <header className="md:hidden sticky top-0 z-30 px-4 h-14 border-b border-outline-subtle bg-surface-card/90 backdrop-blur-md flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="font-display text-base font-bold tracking-tight">
-            Takar<span className="text-primary">Fit</span>
-          </span>
-        </div>
+        <BrandLogo size="sm" />
 
         {user?.isGuest ? (
           <button
@@ -61,14 +56,11 @@ export function AppLayout() {
         ) : null}
       </header>
 
-      {/* Desktop Sidebar Rail */}
-      <aside className="hidden md:flex w-64 shrink-0 border-r border-outline-subtle bg-surface-card/60 p-4 flex-col justify-between">
+      {/* Desktop & Tablet Sidebar Rail */}
+      <aside className="hidden md:flex w-56 lg:w-64 shrink-0 border-r border-outline-subtle bg-surface-card/60 p-4 flex-col justify-between">
         <div>
-          <div className="px-3 py-2 mb-6 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            <span className="font-display text-lg font-bold tracking-tight">
-              Takar<span className="text-primary">Fit</span>
-            </span>
+          <div className="px-3 py-2 mb-6">
+            <BrandLogo />
           </div>
 
           <nav className="space-y-1">
@@ -132,14 +124,14 @@ export function AppLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-8 overflow-y-auto">
         <Outlet />
       </main>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-outline-subtle bg-surface-card/95 backdrop-blur-md grid grid-cols-5 px-1.5 py-1.5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-outline-subtle bg-surface-card/95 backdrop-blur-md grid grid-cols-5 px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
       >
         {navItems.map(({ to, shortLabel, icon: Icon }) => (
           <NavLink

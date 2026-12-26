@@ -282,7 +282,7 @@ export function DashboardPage() {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-3">
           {/* Date Switcher */}
           <div className="inline-flex items-center gap-1 rounded-full bg-surface-card border border-outline-subtle px-2 py-1.5">
             <button
@@ -293,7 +293,7 @@ export function DashboardPage() {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-2 text-xs font-semibold text-on-surface tabular-nums">
+            <span className="px-2 text-xs font-semibold text-on-surface tabular-nums whitespace-nowrap">
               {formatDisplayDate(selectedDate)}
             </span>
             <button
@@ -308,7 +308,7 @@ export function DashboardPage() {
 
           <Link
             to="/scanner"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-soft text-on-primary text-sm font-semibold hover:bg-primary transition-colors"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-primary-soft text-on-primary text-xs sm:text-sm font-semibold hover:bg-primary transition-colors whitespace-nowrap"
           >
             <Camera className="w-4 h-4" />
             + Log Makanan
@@ -323,7 +323,7 @@ export function DashboardPage() {
       )}
 
       {/* Top Bento Grid (3 Cards) */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {/* 1. Calorie Balance Card */}
         <div className="p-5 rounded-xl bg-surface-card border border-outline-subtle flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
@@ -447,7 +447,7 @@ export function DashboardPage() {
         </div>
 
         {/* 3. Today's Workout Agenda Card */}
-        <div className="p-5 rounded-xl bg-surface-card border border-outline-subtle flex flex-col justify-between gap-4">
+        <div className="md:col-span-2 xl:col-span-1 p-5 rounded-xl bg-surface-card border border-outline-subtle flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-on-surface">
               Agenda Olahraga

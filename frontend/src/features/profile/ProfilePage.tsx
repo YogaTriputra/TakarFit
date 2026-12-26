@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   LogOut,
   Save,
@@ -11,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { AuthModal } from "../../components/AuthModal";
+import { LimitationsPicker } from "../../components/LimitationsPicker";
 import { apiFetch } from "../../lib/api";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useProfileStore, type BodyProfile } from "../../stores/useProfileStore";
@@ -47,13 +47,6 @@ const ACTIVITY_OPTIONS: Array<{
     desc: "Latihan intens 6–7 hari/minggu atau kerja fisik",
   },
 ];
-
-const LIMITATION_OPTIONS: Array<{ value: PhysicalLimitation; label: string }> =
-  [
-    { value: "KNEE_PAIN", label: "Nyeri Lutut" },
-    { value: "LOWER_BACK", label: "Punggung Bawah" },
-    { value: "SHOULDER_PAIN", label: "Cedera Bahu" },
-  ];
 
 export function ProfilePage() {
   const navigate = useNavigate();
@@ -92,13 +85,6 @@ export function ProfilePage() {
       }),
     [weightKg, heightCm, age, gender, activityLevel, targetWeightKg],
   );
-
-  const toggleLimitation = (item: PhysicalLimitation) => {
-    setSavedBanner(false);
-    setLimitations((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item],
-    );
-  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,7 +190,7 @@ export function ProfilePage() {
       {/* Body Profile Form */}
       <form
         onSubmit={handleSave}
-        className="p-6 rounded-2xl bg-surface-card border border-outline-subtle flex flex-col gap-6"
+        className="p-4 sm:p-6 rounded-2xl bg-surface-card border border-outline-subtle flex flex-col gap-6"
       >
         {/* Metabolic Summary Preview */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-outline-subtle/60">
@@ -403,43 +389,21 @@ export function ProfilePage() {
 
         {/* Physical Limitations */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-on-surface">
-            Batasan Fisik &amp; Kondisi Sendi
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {LIMITATION_OPTIONS.map((item) => {
-              const active = limitations.includes(item.value);
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => toggleLimitation(item.value)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? "border-primary bg-primary-container/60 text-on-primary-container"
-                      : "border-outline-subtle text-on-surface-muted hover:text-on-surface"
-                  }`}
-                >
-                  {active && <Check className="w-3.5 h-3.5" />}
-                  {item.label}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setSavedBanner(false);
-                setLimitations([]);
-              }}
-              className={`px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
-                limitations.length === 0
-                  ? "border-primary bg-primary-container/60 text-on-primary-container"
-                  : "border-outline-subtle text-on-surface-muted hover:text-on-surface"
-              }`}
-            >
-              Tidak Ada
-            </button>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-on-surface">
+              Batasan Fisik &amp; Kondisi Kesehatan
+            </span>
+            <span className="text-xs text-on-surface-muted">
+              Pilih atau tambah sendiri
+            </span>
           </div>
+          <LimitationsPicker
+            value={limitations}
+            onChange={(next) => {
+              setSavedBanner(false);
+              setLimitations(next);
+            }}
+          />
         </div>
 
         <div className="flex justify-end pt-2">

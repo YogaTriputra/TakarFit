@@ -1,6 +1,6 @@
 export type Gender = "MALE" | "FEMALE";
 export type ActivityLevel = "SEDENTARY" | "LIGHT" | "MODERATE" | "ACTIVE";
-export type PhysicalLimitation = "KNEE_PAIN" | "LOWER_BACK" | "SHOULDER_PAIN";
+export type PhysicalLimitation = string;
 
 export interface MetabolicInput {
   weightKg: number;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthModal } from "../../components/AuthModal";
+import { BrandLogo } from "../../components/BrandLogo";
 import { useAuthStore } from "../../stores/useAuthStore";
 
 const FEATURES = [
@@ -127,15 +128,9 @@ export function LandingPage() {
         <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
             {/* 1. Minimalist Floating Navbar */}
             <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/75">
-                <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-                    <a href="#" className="flex items-center gap-2">
-                        <span
-                            className="w-2 h-2 rounded-full bg-primary"
-                            aria-hidden="true"
-                        />
-                        <span className="font-headline text-lg font-semibold tracking-tight text-on-surface">
-                            TakarFit
-                        </span>
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+                    <a href="#" className="flex items-center">
+                        <BrandLogo />
                     </a>
 
                     <nav
@@ -227,9 +222,9 @@ export function LandingPage() {
 
                         {/* Borderless Floating UI Preview */}
                         <div className="w-full max-w-3xl mt-8 pt-4 fade-bottom-mask">
-                            <div className="px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-left">
+                            <div className="px-4 sm:px-6 py-4 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
                                 {/* Glowing Sky-Blue Calorie Ring */}
-                                <div className="flex items-center gap-4">
+                                <div className="flex flex-col sm:flex-row items-center gap-4">
                                     <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
                                         <svg
                                             className="w-32 h-32 -rotate-90"
@@ -344,7 +339,7 @@ export function LandingPage() {
                                                 {feature.tabTitle}
                                             </span>
                                         </div>
-                                        <p className="text-sm text-on-surface-muted pl-8 leading-relaxed">
+                                        <p className="text-sm text-on-surface-muted pl-6 sm:pl-8 leading-relaxed">
                                             {feature.tabDesc}
                                         </p>
                                     </button>

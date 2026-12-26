@@ -4,6 +4,7 @@ import {
   Activity,
   AlertTriangle,
   Dumbbell,
+  Info,
   Minus,
   Plus,
   Search,
@@ -16,7 +17,7 @@ import { apiFetch } from "../../lib/api";
 
 type ExerciseCategory = "CARDIO" | "STRENGTH" | "MOBILITY";
 type ImpactLevel = "LOW" | "MEDIUM" | "HIGH";
-type FilterTab = "ALL" | "CARDIO" | "STRENGTH" | "LOW_IMPACT";
+type FilterTab = "ALL" | "CARDIO" | "STRENGTH" | "MOBILITY" | "LOW_IMPACT";
 
 interface CatalogExercise {
   id: string;
@@ -87,6 +88,78 @@ function getTodayDayOfWeek(): number {
   return jsDay === 0 ? 7 : jsDay;
 }
 
+function clampMinutes(value: number): number {
+  if (!Number.isFinite(value)) return 30;
+  return Math.min(240, Math.max(5, Math.round(value)));
+}
+
+function DurationStepper({
+  minutes,
+  disabled,
+  onCommit,
+}: {
+  minutes: number;
+  disabled: boolean;
+  onCommit: (nextMinutes: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const commitDraft = () => {
+    if (draft === null) return;
+    const parsed = parseInt(draft, 10);
+    setDraft(null);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = clampMinutes(parsed);
+    if (clamped !== minutes) {
+      onCommit(clamped);
+    }
+  };
+
+  return (
+    <div className="inline-flex items-center gap-1 rounded-full bg-surface-elevated border border-outline-subtle px-2 py-1">
+      <button
+        type="button"
+        disabled={disabled || minutes <= 5}
+        onClick={() => onCommit(clampMinutes(minutes - 5))}
+        className="p-1 rounded-full text-on-surface-muted hover:text-on-surface disabled:opacity-40 cursor-pointer"
+        aria-label="Kurangi durasi 5 menit"
+      >
+        <Minus className="w-3 h-3" />
+      </button>
+      <input
+        type="number"
+        min={5}
+        max={240}
+        disabled={disabled}
+        value={draft ?? String(minutes)}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commitDraft}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.currentTarget.blur();
+          } else if (e.key === "Escape") {
+            setDraft(null);
+          }
+        }}
+        className="w-11 bg-transparent text-center text-xs font-mono font-semibold text-on-surface tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        aria-label="Durasi latihan dalam menit"
+      />
+      <span className="text-[11px] font-mono text-on-surface-muted pr-1">
+        mnt
+      </span>
+      <button
+        type="button"
+        disabled={disabled || minutes >= 240}
+        onClick={() => onCommit(clampMinutes(minutes + 5))}
+        className="p-1 rounded-full text-on-surface-muted hover:text-on-surface disabled:opacity-40 cursor-pointer"
+        aria-label="Tambah durasi 5 menit"
+      >
+        <Plus className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+
 export function WorkoutsPage() {
   const queryClient = useQueryClient();
   const todayDayOfWeek = getTodayDayOfWeek();
@@ -96,6 +169,7 @@ export function WorkoutsPage() {
   const [pickingExerciseId, setPickingExerciseId] = useState<string | null>(
     null,
   );
+  const [pickDuration, setPickDuration] = useState(30);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const catalogQuery = useQuery({
@@ -143,6 +217,7 @@ export function WorkoutsPage() {
     return list.filter((ex) => {
       if (filterTab === "CARDIO" && ex.category !== "CARDIO") return false;
       if (filterTab === "STRENGTH" && ex.category !== "STRENGTH") return false;
+      if (filterTab === "MOBILITY" && ex.category !== "MOBILITY") return false;
       if (filterTab === "LOW_IMPACT" && ex.impactLevel !== "LOW") return false;
       if (!q) return true;
       return (
@@ -168,26 +243,25 @@ export function WorkoutsPage() {
   };
 
   const handleAddToDay = (exerciseId: string, dayOfWeek: number) => {
+    const durationMinutes = clampMinutes(pickDuration);
     const next = [
       ...currentItems.map((i) => ({
         exerciseId: i.exerciseId,
         dayOfWeek: i.dayOfWeek,
         durationMinutes: i.durationMinutes,
       })),
-      { exerciseId, dayOfWeek, durationMinutes: 35 },
+      { exerciseId, dayOfWeek, durationMinutes },
     ];
     setPickingExerciseId(null);
     persistItems(next);
   };
 
-  const handleChangeDuration = (itemId: string, delta: number) => {
+  const handleSetDuration = (itemId: string, nextMinutes: number) => {
+    const clamped = clampMinutes(nextMinutes);
     const next = currentItems.map((i) => ({
       exerciseId: i.exerciseId,
       dayOfWeek: i.dayOfWeek,
-      durationMinutes:
-        i.id === itemId
-          ? Math.min(240, Math.max(10, i.durationMinutes + delta))
-          : i.durationMinutes,
+      durationMinutes: i.id === itemId ? clamped : i.durationMinutes,
     }));
     persistItems(next);
   };
@@ -215,6 +289,13 @@ export function WorkoutsPage() {
           </h1>
           <p className="text-sm text-on-surface-muted mt-1">
             Akumulasi pembakaran kalori &amp; proteksi sendi berbasis MET
+          </p>
+          <p className="text-[11px] text-on-surface-muted/85 mt-1.5 inline-flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span>
+              <strong className="text-primary-soft">MET</strong> = tingkat
+              intensitas energi dibanding duduk diam (Kalori = MET × BB × jam).
+            </span>
           </p>
         </div>
 
@@ -305,6 +386,7 @@ export function WorkoutsPage() {
                 { id: "ALL", label: "Semua" },
                 { id: "CARDIO", label: "Kardio" },
                 { id: "STRENGTH", label: "Kekuatan" },
+                { id: "MOBILITY", label: "Mobilitas" },
                 { id: "LOW_IMPACT", label: "Low-Impact" },
               ] as const
             ).map((tab) => {
@@ -327,7 +409,7 @@ export function WorkoutsPage() {
           </div>
 
           {/* Exercise List */}
-          <div className="flex flex-col divide-y divide-outline-subtle/50 bg-surface-card/60 border border-outline-subtle rounded-2xl px-4">
+          <div className="flex flex-col divide-y divide-outline-subtle/50 bg-surface-card/60 border border-outline-subtle rounded-2xl px-4 lg:max-h-[640px] lg:overflow-y-auto">
             {catalogQuery.isLoading ? (
               <p className="py-8 text-center text-xs text-on-surface-muted">
                 Memuat katalog olahraga...
@@ -389,23 +471,43 @@ export function WorkoutsPage() {
                       </button>
                     </div>
 
-                    {/* Quick Day Picker */}
+                    {/* Quick Day & Custom Duration Picker */}
                     {isPicking && (
-                      <div className="pl-12 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-on-surface-muted mr-1">
-                          Pilih hari:
-                        </span>
-                        {DAYS.map((d) => (
-                          <button
-                            key={d.dayOfWeek}
-                            type="button"
-                            disabled={saveMutation.isPending}
-                            onClick={() => handleAddToDay(ex.id, d.dayOfWeek)}
-                            className="px-2.5 py-1 rounded-md bg-surface-elevated hover:bg-primary hover:text-on-primary text-[11px] font-semibold text-on-surface transition-colors cursor-pointer"
-                          >
-                            {d.label}
-                          </button>
-                        ))}
+                      <div className="pl-0 sm:pl-12 flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-on-surface-muted">
+                            Durasi (5–240 mnt):
+                          </span>
+                          <input
+                            type="number"
+                            min={5}
+                            max={240}
+                            value={pickDuration}
+                            onChange={(e) =>
+                              setPickDuration(Number(e.target.value))
+                            }
+                            className="w-16 rounded-md bg-surface-elevated border border-outline-subtle px-2 py-1 text-xs font-mono text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                          />
+                          <span className="text-[11px] text-on-surface-muted">
+                            menit
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] text-on-surface-muted mr-1">
+                            Pilih hari:
+                          </span>
+                          {DAYS.map((d) => (
+                            <button
+                              key={d.dayOfWeek}
+                              type="button"
+                              disabled={saveMutation.isPending}
+                              onClick={() => handleAddToDay(ex.id, d.dayOfWeek)}
+                              className="px-2.5 py-1 rounded-md bg-surface-elevated hover:bg-primary hover:text-on-primary text-[11px] font-semibold text-on-surface transition-colors cursor-pointer"
+                            >
+                              {d.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -497,11 +599,11 @@ export function WorkoutsPage() {
                     {dayItems.map((item, idx) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
-                        <div className="flex items-center gap-4 min-w-0 flex-1">
+                        <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
                           <span
-                            className={`w-16 text-xs font-semibold shrink-0 ${
+                            className={`w-14 sm:w-16 text-xs font-semibold shrink-0 pt-0.5 sm:pt-0 ${
                               isToday ? "text-primary" : "text-on-surface-muted"
                             }`}
                           >
@@ -531,39 +633,17 @@ export function WorkoutsPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
-                          {/* Duration Stepper */}
-                          <div className="inline-flex items-center gap-1 rounded-full bg-surface-elevated border border-outline-subtle px-2 py-1">
-                            <button
-                              type="button"
-                              disabled={
-                                saveMutation.isPending ||
-                                item.durationMinutes <= 10
-                              }
-                              onClick={() => handleChangeDuration(item.id, -5)}
-                              className="p-1 rounded-full text-on-surface-muted hover:text-on-surface disabled:opacity-40 cursor-pointer"
-                              aria-label="Kurangi durasi 5 menit"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="text-xs font-mono font-semibold text-on-surface px-1.5 tabular-nums">
-                              {item.durationMinutes} mnt
-                            </span>
-                            <button
-                              type="button"
-                              disabled={
-                                saveMutation.isPending ||
-                                item.durationMinutes >= 240
-                              }
-                              onClick={() => handleChangeDuration(item.id, 5)}
-                              className="p-1 rounded-full text-on-surface-muted hover:text-on-surface disabled:opacity-40 cursor-pointer"
-                              aria-label="Tambah durasi 5 menit"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
+                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-17 sm:pl-0">
+                          {/* Duration Stepper & Direct Input */}
+                          <DurationStepper
+                            minutes={item.durationMinutes}
+                            disabled={saveMutation.isPending}
+                            onCommit={(nextMinutes) =>
+                              handleSetDuration(item.id, nextMinutes)
+                            }
+                          />
 
-                          <span className="w-20 text-right text-sm font-mono font-semibold text-primary tabular-nums">
+                          <span className="sm:w-20 text-right text-sm font-mono font-semibold text-primary tabular-nums">
                             {item.estimatedCalories} kkal
                           </span>
 

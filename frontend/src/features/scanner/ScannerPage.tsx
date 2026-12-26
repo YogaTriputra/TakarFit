@@ -347,13 +347,13 @@ export function ScannerPage() {
             <span className="text-xs font-semibold text-on-surface-muted">
               Catatan Konteks Porsi (Opsional)
             </span>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={contextNote}
                 onChange={(e) => setContextNote(e.target.value)}
                 placeholder="Contoh: nasi setengah porsi, tanpa kulit ayam"
-                className="flex-1 rounded-lg bg-surface-card border border-outline-subtle px-3 py-2 text-xs text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg bg-surface-card border border-outline-subtle px-3 py-2 text-xs text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
               />
               {selectedFile && (
                 <button
@@ -375,7 +375,7 @@ export function ScannerPage() {
         </section>
 
         {/* Right: Nutrition Summary & Portion Stepper */}
-        <section className="lg:col-span-7 bg-surface-card border border-outline-subtle rounded-2xl p-6 flex flex-col gap-5">
+        <section className="lg:col-span-7 bg-surface-card border border-outline-subtle rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
           {items.length === 0 ? (
             <div className="py-16 text-center flex flex-col items-center gap-2">
               <p className="text-sm font-semibold text-on-surface">
@@ -489,7 +489,7 @@ export function ScannerPage() {
               </div>
 
               {/* 4 Macro Readouts */}
-              <div className="grid grid-cols-4 gap-3 py-3 border-y border-outline-subtle/60">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-outline-subtle/60">
                 <div>
                   <span className="text-[11px] text-on-surface-muted block">
                     Karbohidrat

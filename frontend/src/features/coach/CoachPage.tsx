@@ -181,9 +181,9 @@ export function CoachPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto h-[calc(100vh-4rem)] flex flex-col gap-4">
+    <div className="max-w-5xl mx-auto h-[calc(100dvh-10rem)] md:h-[calc(100dvh-4rem)] flex flex-col gap-3 sm:gap-4">
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-outline-subtle/60">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-outline-subtle/60">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-full bg-primary-container border border-primary/40 flex items-center justify-center shrink-0 text-primary font-display font-bold">
             CT
@@ -413,15 +413,15 @@ export function CoachPage() {
       </div>
 
       {/* Quick Replies & Chat Input */}
-      <div className="pt-2 border-t border-outline-subtle/50 flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
+      <div className="pt-2 border-t border-outline-subtle/50 flex flex-col gap-2.5 sm:gap-3">
+        <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {QUICK_REPLIES.map((prompt) => (
             <button
               key={prompt}
               type="button"
               disabled={sendMutation.isPending}
               onClick={() => handleSend(prompt)}
-              className="px-3.5 py-1.5 rounded-full bg-surface-card border border-outline-subtle hover:border-primary text-xs text-on-surface-muted hover:text-on-surface transition-colors cursor-pointer"
+              className="whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full bg-surface-card border border-outline-subtle hover:border-primary text-[11px] sm:text-xs text-on-surface-muted hover:text-on-surface transition-colors cursor-pointer"
             >
               {prompt}
             </button>
@@ -433,14 +433,14 @@ export function CoachPage() {
             e.preventDefault();
             handleSend(input);
           }}
-          className="flex items-center gap-2.5"
+          className="flex items-center gap-2"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tanya Coach Takar tentang kalori, makro, atau latihan aman..."
-            className="flex-1 rounded-full bg-surface-card border border-outline-subtle px-5 py-3 text-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
+            placeholder="Tanya Coach Takar tentang kalori atau latihan..."
+            className="min-w-0 flex-1 rounded-full bg-surface-card border border-outline-subtle px-4 sm:px-5 py-2.5 sm:py-3 text-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
           />
           <button
             type="submit"
