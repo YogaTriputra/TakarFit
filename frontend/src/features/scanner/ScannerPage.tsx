@@ -138,42 +138,6 @@ export function ScannerPage() {
     },
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      const foodName = items.map((i) => i.name).join(", ");
-      return apiFetch("/tracker/foods", {
-        method: "POST",
-        body: JSON.stringify({
-          mealType,
-          foodName,
-          portionGrams: Math.round(totals.portionGrams),
-          calories: Math.round(totals.calories),
-          carbsG: Math.round(totals.carbsG),
-          proteinG: Math.round(totals.proteinG),
-          fatG: Math.round(totals.fatG),
-          fiberG: Math.round(totals.fiberG),
-          micronutrients: {
-            sodiumMg: Math.round(totals.sodiumMg),
-            sugarG: Math.round(totals.sugarG),
-            potassiumMg: Math.round(totals.potassiumMg),
-            calciumMg: Math.round(totals.calciumMg),
-            ironMg: Number(totals.ironMg.toFixed(1)),
-          },
-          loggedDate: getLocalTodayIso(),
-        }),
-      });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["tracker", "daily"] });
-      navigate("/dashboard");
-    },
-    onError: (err) => {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Gagal menyimpan log makanan.",
-      );
-    },
-  });
-
   const totals = useMemo(() => {
     return items.reduce(
       (acc, item) => {
@@ -210,6 +174,42 @@ export function ScannerPage() {
       },
     );
   }, [items]);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const foodName = items.map((i) => i.name).join(", ");
+      return apiFetch("/tracker/foods", {
+        method: "POST",
+        body: JSON.stringify({
+          mealType,
+          foodName,
+          portionGrams: Math.round(totals.portionGrams),
+          calories: Math.round(totals.calories),
+          carbsG: Math.round(totals.carbsG),
+          proteinG: Math.round(totals.proteinG),
+          fatG: Math.round(totals.fatG),
+          fiberG: Math.round(totals.fiberG),
+          micronutrients: {
+            sodiumMg: Math.round(totals.sodiumMg),
+            sugarG: Math.round(totals.sugarG),
+            potassiumMg: Math.round(totals.potassiumMg),
+            calciumMg: Math.round(totals.calciumMg),
+            ironMg: Number(totals.ironMg.toFixed(1)),
+          },
+          loggedDate: getLocalTodayIso(),
+        }),
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["tracker", "daily"] });
+      navigate("/dashboard");
+    },
+    onError: (err) => {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal menyimpan log makanan.",
+      );
+    },
+  });
 
   const dailyTarget = profile?.dailyCalorieTarget ?? 1900;
   const targetPct = ((totals.calories / Math.max(1, dailyTarget)) * 100)
