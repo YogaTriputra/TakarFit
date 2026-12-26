@@ -4,6 +4,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  formatLimitationLabels,
+  toStringArray,
+} from '../common/limitations';
+import { PrismaService } from '../prisma/prisma.service';
 
 export interface AnalyzedFoodItem {
   name: string;
@@ -42,7 +47,10 @@ function toSafeNumber(val: unknown, fallback = 0): number {
 
 @Injectable()
 export class ScannerService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   private buildMockResult(note?: string): AnalyzeFoodResult {
     return {
@@ -104,6 +112,7 @@ export class ScannerService {
   }
 
   async analyzeFoodImage(
+    userId: string,
     file: UploadedImageFile | undefined,
     note?: string,
   ): Promise<AnalyzeFoodResult> {
@@ -119,10 +128,21 @@ export class ScannerService {
       return this.buildMockResult(note);
     }
 
+    const profile = await this.prisma.bodyProfile.findUnique({
+      where: { userId },
+      select: { physicalLimitations: true },
+    });
+    const limitationLabels = formatLimitationLabels(
+      toStringArray(profile?.physicalLimitations),
+    );
+
     const prompt = [
       'Kamu adalah ahli gizi Indonesia yang akurat dan realistis.',
       'Analisis foto makanan ini dan uraikan per komponen makanan yang terlihat.',
       note?.trim() ? `Catatan konteks porsi dari pengguna: "${note.trim()}".` : '',
+      limitationLabels.length > 0
+        ? `Kondisi kesehatan / batasan fisik pengguna: ${limitationLabels.join(', ')}. Jika ada bahan/bumbu pada makanan yang perlu diwaspadai untuk kondisi tersebut (misal tinggi natrium untuk hipertensi, pedas/asam untuk asam lambung), tuliskan catatan singkat yang sopan di summaryNote.`
+        : '',
       'Kembalikan HANYA JSON valid dengan format persis berikut:',
       '{',
       '  "summaryNote": "ringkasan singkat makanan dalam bahasa Indonesia",',

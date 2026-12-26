@@ -5,7 +5,7 @@ export class ApplyWorkoutSwapDto {
   exerciseId: string;
 
   @IsInt()
-  @Min(10)
+  @Min(5)
   @Max(240)
   durationMinutes: number;
 }

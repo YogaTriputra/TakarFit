@@ -1,18 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ImpactLevel } from '@prisma/client';
+import {
+  formatLimitationLabels,
+  getCustomLimitations,
+  toStringArray,
+} from '../common/limitations';
 import { PrismaService } from '../prisma/prisma.service';
 import type { SaveScheduleDto } from './dto/save-schedule.dto';
-
-const LIMITATION_LABELS: Record<string, string> = {
-  KNEE_PAIN: 'Nyeri Lutut',
-  LOWER_BACK: 'Punggung Bawah',
-  SHOULDER_PAIN: 'Cedera Bahu',
-};
-
-function toStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === 'string');
-}
 
 function calculateCalories(
   metValue: number,
@@ -56,13 +50,18 @@ export class WorkoutsService {
       const matched = contras.filter((c) => limitations.includes(c));
       if (matched.length > 0 && !riskyNames.has(item.exercise.name)) {
         riskyNames.add(item.exercise.name);
-        const labels = matched
-          .map((code) => LIMITATION_LABELS[code] ?? code)
-          .join(', ');
+        const labels = formatLimitationLabels(matched).join(', ');
         warnings.push(
           `${item.exercise.name} kurang disarankan untuk keluhan ${labels}. Pertimbangkan opsi Low-Impact seperti Renang, Jalan Cepat, atau Bersepeda Statis.`,
         );
       }
+    }
+
+    const customLimitations = getCustomLimitations(limitations);
+    if (customLimitations.length > 0 && schedules.length > 0) {
+      warnings.push(
+        `Kamu mencatat kondisi khusus (${customLimitations.join(', ')}). Pastikan seluruh gerakan terasa nyaman dan konsultasikan ke Coach Takar bila perlu penyesuaian.`,
+      );
     }
 
     // 2. Cek jeda pemulihan (rest day)

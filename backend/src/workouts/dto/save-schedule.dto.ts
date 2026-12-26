@@ -18,7 +18,7 @@ export class ScheduleItemDto {
   dayOfWeek: number;
 
   @IsInt()
-  @Min(10)
+  @Min(5)
   @Max(240)
   durationMinutes: number;
 }

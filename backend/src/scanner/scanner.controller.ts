@@ -7,6 +7,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { CurrentUser, type AuthUserPayload } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ScannerService, type UploadedImageFile } from './scanner.service';
 
@@ -22,9 +23,10 @@ export class ScannerController {
     }),
   )
   analyze(
+    @CurrentUser() user: AuthUserPayload,
     @UploadedFile() file: UploadedImageFile | undefined,
     @Body('note') note?: string,
   ) {
-    return this.scannerService.analyzeFoodImage(file, note);
+    return this.scannerService.analyzeFoodImage(user.userId, file, note);
   }
 }

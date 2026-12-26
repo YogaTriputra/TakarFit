@@ -5,6 +5,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ChatRole, ImpactLevel, MealType } from '@prisma/client';
+import {
+  formatLimitationLabels,
+  toStringArray,
+} from '../common/limitations';
 import { PrismaService } from '../prisma/prisma.service';
 import type { ApplyWorkoutSwapDto } from './dto/apply-workout-swap.dto';
 
@@ -27,12 +31,6 @@ export interface SuggestedWorkoutSwap {
   reason: string;
 }
 
-const LIMITATION_LABELS: Record<string, string> = {
-  KNEE_PAIN: 'Nyeri Lutut',
-  LOWER_BACK: 'Punggung Bawah',
-  SHOULDER_PAIN: 'Cedera Bahu',
-};
-
 function getTodayWibInfo() {
   const nowWib = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const dateStr = nowWib.toISOString().slice(0, 10);
@@ -44,11 +42,6 @@ function getTodayWibInfo() {
     startOfDay: new Date(`${dateStr}T00:00:00.000Z`),
     endOfDay: new Date(`${dateStr}T23:59:59.999Z`),
   };
-}
-
-function toStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === 'string');
 }
 
 @Injectable()
@@ -94,9 +87,7 @@ export class CoachService {
       targetProtein,
       proteinRemainingG: Math.max(0, targetProtein - proteinIn),
       limitations,
-      limitationLabels: limitations.map(
-        (code) => LIMITATION_LABELS[code] ?? code,
-      ),
+      limitationLabels: formatLimitationLabels(limitations),
       foodsToday: foodsToday.map((f) => ({
         foodName: f.foodName,
         calories: Math.round(f.calories),
@@ -242,7 +233,8 @@ export class CoachService {
         `- Berat badan: ${ctx.weightKg} kg`,
         `- Target kalori harian: ${ctx.targetCalories} kkal | Masuk hari ini: ${ctx.caloriesIn} kkal | Sisa kalori: ${ctx.caloriesRemaining} kkal`,
         `- Target protein: ${ctx.targetProtein} g | Sisa protein: ${ctx.proteinRemainingG} g`,
-        `- Batasan fisik: ${ctx.limitationLabels.length > 0 ? ctx.limitationLabels.join(', ') : 'Tidak ada'}`,
+        `- Batasan fisik & kondisi kesehatan: ${ctx.limitationLabels.length > 0 ? ctx.limitationLabels.join(', ') : 'Tidak ada'}`,
+        'PENTING: Sesuaikan saran latihan maupun saran makanan terhadap seluruh batasan fisik & kondisi kesehatan user di atas (termasuk kondisi custom yang ditulis user sendiri, misalnya skoliosis, asam lambung, hipertensi, dll.).',
         `- Makanan hari ini: ${ctx.foodsToday.length > 0 ? ctx.foodsToday.map((f) => `${f.foodName} (${f.calories} kkal)`).join(', ') : 'Belum ada'}`,
         `- Agenda latihan hari ini: ${ctx.workoutsToday.length > 0 ? ctx.workoutsToday.map((w) => `${w.name} (${w.durationMinutes} mnt)`).join(', ') : 'Hari pemulihan'}`,
         `Katalog latihan aman untuk user (gunakan UUID id persis jika menyarankan ganti jadwal):`,
