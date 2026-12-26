@@ -4,6 +4,9 @@ import { AppLayout } from "./layouts/AppLayout";
 import { LandingPage } from "../features/landing/LandingPage";
 import { AssessmentPage } from "../features/assesment/AssessmentPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
+import { ScannerPage } from "../features/scanner/ScannerPage";
+import { CoachPage } from "../features/coach/CoachPage";
 
 function AssessmentGuard() {
     const hasCompletedAssessment = useAuthStore((s) => s.hasCompletedAssessment);
@@ -46,15 +49,15 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "/workouts",
-                        element: <Placeholder title="Perencana Olahraga (Layar 3)" />,
+                        element: <WorkoutsPage />,
                     },
                     {
                         path: "/scanner",
-                        element: <Placeholder title="Scanner Makanan AI (Layar 4)" />,
+                        element: <ScannerPage />,
                     },
                     {
                         path: "/coach",
-                        element: <Placeholder title="Coach Takar AI (Layar 5)" />,
+                        element: <CoachPage />,
                     },
                     { path: "/profile", element: <Placeholder title="Profil Tubuh" /> },
                 ],
